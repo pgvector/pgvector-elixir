@@ -274,4 +274,13 @@ defmodule EctoTest do
     items = Repo.all(from(i in Item, where: i.embedding == ^embedding))
     assert Enum.map(items, fn v -> v.id end) == [1]
   end
+
+  test "invalid vectors add changeset errors" do
+    for field <- [:embedding, :half_embedding, :sparse_embedding],
+        value <- ["invalid", [1, nil, 3], Nx.tensor([[1, 2, 3]])] do
+      changeset = Ecto.Changeset.cast(%Item{}, %{field => value}, [field])
+      refute changeset.valid?
+      assert changeset.errors[field]
+    end
+  end
 end

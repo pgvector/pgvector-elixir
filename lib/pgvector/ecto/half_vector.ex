@@ -8,6 +8,8 @@ if Code.ensure_loaded?(Ecto) do
 
     def cast(value) do
       {:ok, value |> Pgvector.HalfVector.new()}
+    rescue
+      _ in [ArgumentError, FunctionClauseError] -> :error
     end
 
     def load(data) do
